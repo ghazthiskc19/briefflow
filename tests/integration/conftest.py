@@ -9,7 +9,6 @@ import pytest
 from fastapi.testclient import TestClient
 from gate3_support import gate3 as gate3
 from gate3_support import gate3_database as gate3_database
-from gate3_support import gate3_verifier as gate3_verifier
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 

@@ -28,9 +28,7 @@ from briefflow.app import create_app
 from briefflow.config import Settings
 from briefflow.db import make_engine, make_session_factory
 from briefflow.delivery.worker import Worker
-from briefflow.identity import TokenVerifier
 from briefflow.receiver import create_receiver_app
-from briefflow.requests import Lifecycle
 from briefflow.schema import accounts
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -133,16 +131,13 @@ class Gate3Environment:
         self,
         settings: Settings,
         token: Callable[..., str],
-        verifier: TokenVerifier,
+        client: TestClient,
         admin_engine: Engine,
     ) -> None:
         self.settings = settings
         self._issue_token = token
-        self._tokens: dict[str, str] = {}
-        self.verifier = verifier
+        self.client = client
         self.admin = admin_engine
-        self.api_engine = make_engine(settings)
-        self.lifecycle = Lifecycle(make_session_factory(self.api_engine), settings)
         self.worker_engine = make_engine(
             settings.model_copy(
                 update={
@@ -155,32 +150,21 @@ class Gate3Environment:
         self.receiver = RealHTTPReceiver(create_receiver_app(settings))
         self.settings = settings.model_copy(update={"webhook_url": self.receiver.url})
         self.workers: list[Worker] = []
-        self._client: TestClient | None = None
         self.private_files: list[Path] = []
         self.receiver.start()
 
     def __repr__(self) -> str:
         return "<isolated real Gate 3 environment; credentials redacted>"
 
-    @property
-    def client(self) -> TestClient:
-        if self._client is None:
-            self._client = TestClient(create_app(self.settings), raise_server_exceptions=False)
-            self._client.__enter__()
-        return self._client
-
     def token(self, actor: str) -> str:
-        # Real issuer tokens, reused only within this bounded test case.
+        # The root fixture reuses real issuer tokens according to their actual expiry.
         # Account state and role are still resolved from PostgreSQL per request.
-        if actor not in self._tokens:
-            self._tokens[actor] = self._issue_token(actor)
-        return self._tokens[actor]
+        return self._issue_token(actor)
 
     def headers(self, actor: str = "coordinator") -> dict[str, str]:
         return {"Authorization": f"Bearer {self.token(actor)}"}
 
     def new_job(self) -> UUID:
-        identity = self.verifier.verify(self.token("requester-a"))
         now = datetime.now(UTC)
         brief = {
             "title": "Gate 3 isolated request",
@@ -196,13 +180,23 @@ class Gate3Environment:
             "publication_at": (now + timedelta(days=3)).isoformat(),
             "design_deadline_at": (now + timedelta(days=2)).isoformat(),
         }
-        created = self.lifecycle.execute(
-            identity, "create", {"brief": brief}, str(uuid4()), None, str(uuid4())
+        created = self.client.post(
+            "/v1/requests",
+            json={"brief": brief},
+            headers={**self.headers("requester-a"), "Idempotency-Key": str(uuid4())},
         )
-        row = json.loads(created.body)
-        self.lifecycle.execute(
-            identity, "submit", {}, str(uuid4()), 1, str(uuid4()), UUID(row["id"])
+        assert created.status_code == 201, created.text
+        row = created.json()
+        submitted = self.client.post(
+            f"/v1/requests/{row['id']}/submit",
+            json={},
+            headers={
+                **self.headers("requester-a"),
+                "Idempotency-Key": str(uuid4()),
+                "If-Match": created.headers["etag"],
+            },
         )
+        assert submitted.status_code == 200, submitted.text
         with self.admin.connect() as con:
             result: UUID = con.execute(
                 text(
@@ -324,18 +318,15 @@ class Gate3Environment:
 
     def close(self) -> None:
         self.receiver.close()
-        if self._client is not None:
-            self._client.__exit__(None, None, None)
         for worker in self.workers:
             worker.close()
-        self.api_engine.dispose()
         self.worker_engine.dispose()
         for path in self.private_files:
             path.unlink(missing_ok=True)
 
 
 class Gate3Database:
-    def __init__(self, runtime: dict[str, Any]) -> None:
+    def __init__(self, runtime: dict[str, Any], settings: Settings) -> None:
         self.runtime = runtime
         admin_url = make_url(runtime["admin_database_url"])
         if (
@@ -372,9 +363,22 @@ class Gate3Database:
             self.close()
             raise RuntimeError("Gate 3 isolated database migration failed")
 
+        def url(raw_url: str) -> str:
+            return make_url(raw_url).set(database=self.name).render_as_string(hide_password=False)
+
+        self.settings = settings.model_copy(
+            update={
+                "database_url": url(runtime["environment"]["BF_DATABASE_URL"]),
+                "worker_database_url": url(runtime["worker_database_url"]),
+                "receiver_database_url": url(runtime["receiver_database_url"]),
+            }
+        )
+        self.client = TestClient(create_app(self.settings), raise_server_exceptions=False)
+
     def reset(self) -> None:
         # This database was created by this fixture, never selected from config.
-        # Close every per-test app/worker before the next reset.
+        # Per-case receivers/workers are closed and no API request remains in flight.
+        # The session API may retain idle pooled connections, never an open transaction.
         if self.name not in self.owned:
             raise RuntimeError("Refusing to reset an unowned test database")
         engine = create_engine(self.admin_url.set(database=self.name), hide_parameters=True)
@@ -443,45 +447,25 @@ class Gate3Database:
 
 
 @pytest.fixture(scope="session")
-def gate3_database(runtime: dict[str, Any]) -> Any:
-    database = Gate3Database(runtime)
+def gate3_database(runtime: dict[str, Any], settings: Settings) -> Any:
+    database = Gate3Database(runtime, settings)
     try:
-        yield database
+        # One real API lifespan for this fixed, owned database. Its verifier and pool
+        # are closed before the database is dropped, including startup/yield failures.
+        with database.client:
+            yield database
     finally:
         database.close()
-
-
-@pytest.fixture(scope="session")
-def gate3_verifier(settings: Settings) -> Any:
-    verifier = TokenVerifier(settings)
-    verifier.warmup()
-    try:
-        yield verifier
-    finally:
-        verifier.close()
 
 
 @pytest.fixture
 def gate3(
     gate3_database: Gate3Database,
-    settings: Settings,
     token: Callable[..., str],
-    gate3_verifier: TokenVerifier,
 ) -> Any:
     gate3_database.reset()
-    name = gate3_database.name
-    runtime = gate3_database.runtime
-
-    def url(key: str) -> str:
-        return make_url(runtime[key]).set(database=name).render_as_string(hide_password=False)
-
-    local_settings = settings.model_copy(
+    local_settings = gate3_database.settings.model_copy(
         update={
-            "database_url": make_url(runtime["environment"]["BF_DATABASE_URL"])
-            .set(database=name)
-            .render_as_string(hide_password=False),
-            "worker_database_url": url("worker_database_url"),
-            "receiver_database_url": url("receiver_database_url"),
             "delivery_http_timeout_seconds": 0.3,
             "delivery_lease_seconds": 2.0,
             "delivery_max_attempts": 2,
@@ -489,10 +473,12 @@ def gate3(
             "delivery_backoff_cap_seconds": 0.0,
         }
     )
-    admin_engine = create_engine(gate3_database.admin_url.set(database=name), hide_parameters=True)
+    admin_engine = create_engine(
+        gate3_database.admin_url.set(database=gate3_database.name), hide_parameters=True
+    )
     environment: Gate3Environment | None = None
     try:
-        environment = Gate3Environment(local_settings, token, gate3_verifier, admin_engine)
+        environment = Gate3Environment(local_settings, token, gate3_database.client, admin_engine)
         yield environment
     finally:
         if environment is not None:
