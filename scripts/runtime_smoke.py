@@ -420,7 +420,7 @@ class RuntimeAcceptance:
         malformed = self.http.post(
             self.runtime["api_url"] + "/v1/requests",
             headers=headers,
-            json={"brief": {"title": marker}},
+            json={"brief": {"title": marker, "unexpected_field": marker}},
         )
         self.require(malformed.status_code == 422, "invalid_request_not_rejected")
         self.require(
