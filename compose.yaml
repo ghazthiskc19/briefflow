@@ -1,0 +1,139 @@
+name: ${BF_COMPOSE_PROJECT:-briefflow-gate1}
+
+x-runtime: &runtime
+  image: ${BF_COMPOSE_PROJECT:-briefflow-gate1}-runtime:gate4
+  build:
+    context: .
+    dockerfile: Dockerfile
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 45s
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16.11-bookworm@sha256:a2420e9555e2224583fe84d0bb3f0b967e69354ae3a0be55a9c14e251388c4eb
+    environment:
+      POSTGRES_DB: briefflow
+      POSTGRES_USER: briefflow_admin
+      POSTGRES_PASSWORD: ${BF_POSTGRES_ADMIN_PASSWORD:?Run scripts/dev.py setup}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:${BF_POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U briefflow_admin -d briefflow"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007
+    command: [start-dev, --import-realm]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${BF_KEYCLOAK_ADMIN_USERNAME:?Run scripts/dev.py setup}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${BF_KEYCLOAK_ADMIN_PASSWORD:?Run scripts/dev.py setup}
+      KC_HOSTNAME: http://localhost:${BF_KEYCLOAK_PORT:-18080}
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_DB: dev-file
+    ports:
+      - "127.0.0.1:${BF_KEYCLOAK_PORT:-18080}:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./.local/imports:/opt/keycloak/data/import:ro
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - 'exec 3<>/dev/tcp/127.0.0.1/9000; printf "GET /health/ready HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; IFS= read -r line <&3; [[ "$$line" == *" 200 "* ]]'
+      interval: 3s
+      timeout: 3s
+      retries: 60
+      start_period: 15s
+    restart: unless-stopped
+
+  provision:
+    <<: *runtime
+    restart: "no"
+    command: [python, scripts/provision.py, --config, /run/provision/config.json]
+    volumes:
+      - ./.local/provision.json:/run/provision/config.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+  api:
+    <<: *runtime
+    command: [python, -m, briefflow.bootstrap, api, --host, 0.0.0.0, --port, "8080"]
+    env_file: [./.local/api.env]
+    ports:
+      - "127.0.0.1:${BF_API_PORT:-18000}:8080"
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -m, briefflow.healthcheck, api, --url, "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  receiver:
+    <<: *runtime
+    command: [python, -m, briefflow.bootstrap, receiver, --host, 0.0.0.0, --port, "8081", --ssl-certfile, /run/certs/receiver.pem, --ssl-keyfile, /run/certs/receiver-key.pem]
+    env_file: [./.local/receiver.env]
+    ports:
+      - "127.0.0.1:${BF_RECEIVER_PORT:-18090}:8081"
+    volumes:
+      - ./.local/certs/ca.pem:/run/certs/ca.pem:ro
+      - ./.local/certs/receiver.pem:/run/certs/receiver.pem:ro
+      - ./.local/certs/receiver-key.pem:/run/certs/receiver-key.pem:ro
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -m, briefflow.healthcheck, receiver, --url, "https://127.0.0.1:8081/health/ready", --ca-file, /run/certs/ca.pem]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  worker:
+    <<: *runtime
+    command: [python, -m, briefflow.bootstrap, worker, --ready-file, /tmp/briefflow-worker-ready.json]
+    env_file: [./.local/worker.env]
+    volumes:
+      - ./.local/certs/ca.pem:/run/certs/ca.pem:ro
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+      receiver:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -m, briefflow.healthcheck, worker, --ready-file, /tmp/briefflow-worker-ready.json]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  postgres_data:
+  keycloak_data:

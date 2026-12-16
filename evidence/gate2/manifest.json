@@ -1,0 +1,132 @@
+{
+  "status": "Gate 2 acceptance passed locally; Gates 3-5 not implemented",
+  "recorded_at_utc": "2026-12-16T06:35:23.247966+00:00",
+  "source_state": "uncommitted working tree; no commit or push performed",
+  "migration": "0002_gate2 (incremental from 0001_gate1; no volume or business data reset)",
+  "tests": {
+    "total": 332,
+    "unit": 187,
+    "integration": 145,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "warning": "Starlette TestClient deprecation: legacy httpx integration",
+    "junit": "pytest.xml"
+  },
+  "commands": [
+    "uv run ruff check src tests scripts migrations",
+    "uv run mypy src",
+    "uv run pytest -q --tb=short tests/unit/test_brief_contract.py tests/unit/test_workflow_body_contract.py tests/integration/test_lifecycle_permissions.py tests/integration/test_command_races.py tests/integration/test_request_queries.py tests/integration/test_submit_atomicity.py tests/integration/test_transport_validation.py tests/integration/test_oidc_access.py tests/integration/test_database_permissions.py tests/integration/test_local_setup.py --junitxml=evidence/gate2/pytest.xml"
+  ],
+  "checks": {
+    "ruff": "PASS",
+    "mypy": "PASS: 15 source files"
+  },
+  "coverage_scope": [
+    "Gate 2 workflow, permissions, terminal states and audit/design version history",
+    "Ownership-filtered lists and strict bound cursors",
+    "Same-key and competing-version deliveries, assignment and terminal races",
+    "Lost response after commit, rollback, and restricted design-version grants",
+    "Affected Gate 1 HTTP/brief/setup regressions; unchanged JWKS-cache unit module not rerun"
+  ],
+  "http_smoke": {
+    "readiness": 200,
+    "workflow_statuses": [
+      201,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "state": "completed",
+    "version": 11,
+    "design_versions": 2,
+    "revoked_designer": 404,
+    "terminal_cancel": 409,
+    "identical_approval_retry": true,
+    "list_filter": "PASS",
+    "history_cursor": "PASS",
+    "audit_event_delivery_design_counts": [
+      11,
+      9,
+      9,
+      2
+    ],
+    "openapi": 200
+  },
+  "visual_check": {
+    "url": "http://127.0.0.1:18000/docs",
+    "result": "Swagger UI opened and screenshot inspected",
+    "screenshot": "swagger-ui.webp"
+  },
+  "review": "Read-only correctness review returned no additional concrete findings; review did not run tests",
+  "versions": {
+    "python": "3.12.3",
+    "fastapi": "0.168.1",
+    "sqlalchemy": "2.1.10",
+    "psycopg": "3.3.10",
+    "alembic": "1.20.1",
+    "httpx": "0.29.0",
+    "PyJWT": "2.15.1",
+    "pytest": "9.2.0",
+    "ruff": "0.17.7",
+    "mypy": "1.20.2"
+  },
+  "image_digests": [
+    [
+      "postgres@sha256:a2420e9555e2224583fe84d0bb3f0b967e69354ae3a0be55a9c14e251388c4eb"
+    ],
+    [
+      "quay.io/keycloak/keycloak@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007"
+    ]
+  ],
+  "sha256": {
+    "compose.yaml": "744e06b7e100c41ab12336194ddbe481e31424899de68c0f950258762c81d3ef",
+    "migrations/env.py": "406021638d07e43dcbcfcc162b7f916a00062d76047fdf97fc3fd61d31ff8ebf",
+    "migrations/versions/0001_gate1.py": "c4d7f5631a7dab001a835d074c39180c04994d5710b33852d9f1f08c60781464",
+    "migrations/versions/0002_gate2.py": "62e89dde0f64d4d5bf9c3e0ae15889fa635c59d39a5f6595611ceef892b83d20",
+    "pyproject.toml": "7e98d0e7613336e4e5e40ee0cc05aad030d76ccd4d0baf150aaf8308ffa6e705",
+    "scripts/dev.py": "40d810d43cfd8afb74458c3f5b001c4ddeeb5228e1ea615940afa398d0ea6506",
+    "src/briefflow/__init__.py": "f303a2bfdc44d3aeaa503b15605e4b4133cc4f14f6dd30c6911fe667f9821046",
+    "src/briefflow/app.py": "1a9c6d3bf0b51c99f53023c75576f5f3cd2de6a424cdf1356b7ae32140f31e1a",
+    "src/briefflow/bootstrap.py": "ca65abad947a4c57a6878706ea8deed0079be7a3978756945da8e26a16dc13ab",
+    "src/briefflow/config.py": "5928e8904602d7202277f9a7a8ec56e6004b494b491d8ebffd0828f2119de8c5",
+    "src/briefflow/db.py": "4efc089070b8a5ca91da039926474343282642fe04ac3a46226f549bba3a27d6",
+    "src/briefflow/errors.py": "d7ea739723bbb757502d815bcd6769118de0f1354fd87d0d81047131424dbeb7",
+    "src/briefflow/identity/__init__.py": "a62a999e192352995788fb2c3e304ab9c87482bcb38b4b50882515db8fb7e3e7",
+    "src/briefflow/requests/__init__.py": "f17c64b09c071719cc0bba6110e6a47590446ef00847ab0b34d193079869804e",
+    "src/briefflow/requests/access.py": "052e62aee2aa0198499772e337fd06542dcaaacbd4818eb751164f0b257f28e2",
+    "src/briefflow/requests/brief.py": "ac0936a1fde18c2a4ffce4e9cb516bee95988425bc98c4f00806641bff0ce1f4",
+    "src/briefflow/requests/lifecycle.py": "1a399364d5d9f3cdf4c9a6c9989b209e1ffb298b17e81e7c31a6c0335ee9b43a",
+    "src/briefflow/requests/queries.py": "00d3a3897cc40dd3f648401e04fa27a87a337be2b7ce700b1bb55d111382c27f",
+    "src/briefflow/requests/serialization.py": "5bb96ea614b8154e456b23196fac6d3a6c7b9f2ffc65ce585c5c2f09c3778f44",
+    "src/briefflow/requests/transport.py": "ab466c4d6803b08735721f18d7a1884a93559bd1ee16fdfb98067029711093bc",
+    "src/briefflow/schema.py": "4524210f0cfb8eef6d7c06764d976c7c6576601df4cd06b5de55103768909d68",
+    "tests/conftest.py": "e1d4c2ab05dca83b2346b916f26f19bac998247e4f822dab5e6119334aa56864",
+    "tests/integration/conftest.py": "384133007722c90cdccfd66f1266bfa9f08827b149be38b1e9d7e475d1705a97",
+    "tests/integration/test_command_races.py": "1a2f969a097f3f960df5a568d53c8f2c92a552dff90bf569b4e5a1d3f7eb3df4",
+    "tests/integration/test_database_permissions.py": "60cf473b2f8e064440a4bcdf4d2c4eb29f2210c53466a4078c9dc869c8d5848d",
+    "tests/integration/test_lifecycle_permissions.py": "b46179ca8ac24b3640c5f7f8b9f6e95d204efa2e9ec055a583f6bb2eb54234a3",
+    "tests/integration/test_local_setup.py": "f39b494f02c682f47cb3b261e03a97c421ef0dfc95b5d84b6f882f229f33f5cc",
+    "tests/integration/test_oidc_access.py": "905b82068a0cf682e58edc7829510d9e85cb2aeb1f32d572e7d2bd0c51320ba9",
+    "tests/integration/test_request_queries.py": "73a93369e4dbc19f658d8a8301a42d0d0e93c806e0cfa11a8b6b4b8b24467e47",
+    "tests/integration/test_submit_atomicity.py": "44c684512b79f583545da32d5a585cd22a7041611767868cbc8a5594d50040dc",
+    "tests/integration/test_transport_validation.py": "57feb62b81f09eacf125dc340db29dc5c09cc676561c5d1b36a4749ebadc6cc1",
+    "tests/unit/test_brief_contract.py": "7d0eb9405c5deeed94e5f56d5fb71e47a4cb2d102d63a2a40544de88714cfb0b",
+    "tests/unit/test_jwks_cache.py": "791c422eddad84148fe2d65fca997573485eca37dfb7083208a25e38d1355570",
+    "tests/unit/test_workflow_body_contract.py": "044547e43272adda0f7c5505646b9ffed731626ab112a1e9e1a62e6dea9ce17e",
+    "uv.lock": "e733fa3386b4065c86c8ec4e72962a0b91ccc12b7bb47345bab3853447434b94"
+  },
+  "limits": [
+    "Host API with real Compose PostgreSQL and Keycloak; no hosted deployment",
+    "No worker delivery, notification monitoring/replay, human PKCE proof, or CI run",
+    "Transport response-loss injection is private to the test harness",
+    "No credentials, tokens, or runtime configuration included in evidence"
+  ]
+}

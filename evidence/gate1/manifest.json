@@ -1,0 +1,87 @@
+{
+  "status": "Gate 1 acceptance passed; Gates 2-5 not implemented",
+  "recorded_at_utc": "2026-12-15T17:00:24.070717+00:00",
+  "source_state": "uncommitted working tree; no commit or push performed",
+  "tests": {
+    "total": 134,
+    "unit": 85,
+    "integration": 49,
+    "failures": 0,
+    "errors": 0,
+    "warning": "Starlette TestClient deprecation: legacy httpx integration"
+  },
+  "checks": {
+    "ruff": "PASS: src tests scripts migrations",
+    "mypy": "PASS: 12 source files"
+  },
+  "http_smoke": {
+    "readiness": 200,
+    "create": 201,
+    "edit": 200,
+    "submit": 200,
+    "identical_retry": true,
+    "state": "submitted",
+    "chunked_oversize": 413,
+    "audit_event_delivery_counts": [
+      3,
+      1,
+      1
+    ],
+    "openapi": 200
+  },
+  "repeated_setup": "PASS: existing request and ETag retained, test_local_setup.py",
+  "visual_check": "Swagger UI opened and screenshot inspected at http://127.0.0.1:18000/docs",
+  "versions": {
+    "python": "3.12.3",
+    "fastapi": "0.168.1",
+    "sqlalchemy": "2.1.10",
+    "psycopg": "3.3.10",
+    "alembic": "1.20.1",
+    "httpx": "0.29.0",
+    "PyJWT": "2.15.1",
+    "pytest": "9.2.0",
+    "ruff": "0.17.7",
+    "mypy": "1.20.2"
+  },
+  "image_digests": [
+    [
+      "postgres@sha256:a2420e9555e2224583fe84d0bb3f0b967e69354ae3a0be55a9c14e251388c4eb"
+    ],
+    [
+      "quay.io/keycloak/keycloak@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007"
+    ]
+  ],
+  "sha256": {
+    "compose.yaml": "744e06b7e100c41ab12336194ddbe481e31424899de68c0f950258762c81d3ef",
+    "migrations/env.py": "406021638d07e43dcbcfcc162b7f916a00062d76047fdf97fc3fd61d31ff8ebf",
+    "migrations/versions/0001_gate1.py": "c4d7f5631a7dab001a835d074c39180c04994d5710b33852d9f1f08c60781464",
+    "pyproject.toml": "cf89dbb38f0441f06ee57058acee6b7723ffd5bc29aa95c187461ed9a6e12bd4",
+    "scripts/dev.py": "1740e733d6312eae350a7dc28352cc2ffd1ffeff5bba63d831f9cfd9a18ce038",
+    "src/briefflow/__init__.py": "f303a2bfdc44d3aeaa503b15605e4b4133cc4f14f6dd30c6911fe667f9821046",
+    "src/briefflow/app.py": "6265f7e385c620a1672393c98b2747ac425ef410ac0e2172bdc66654212c1cc8",
+    "src/briefflow/bootstrap.py": "ca65abad947a4c57a6878706ea8deed0079be7a3978756945da8e26a16dc13ab",
+    "src/briefflow/config.py": "5928e8904602d7202277f9a7a8ec56e6004b494b491d8ebffd0828f2119de8c5",
+    "src/briefflow/db.py": "89549fe14ef58e31636e9602e20fe839fa6b64802f26df6038fb7c2491ab2f46",
+    "src/briefflow/errors.py": "d7ea739723bbb757502d815bcd6769118de0f1354fd87d0d81047131424dbeb7",
+    "src/briefflow/identity/__init__.py": "a62a999e192352995788fb2c3e304ab9c87482bcb38b4b50882515db8fb7e3e7",
+    "src/briefflow/requests/__init__.py": "d4a71d5f09b8989e4986e99da3cf79920f498fa52a95510228938afaa678a164",
+    "src/briefflow/requests/brief.py": "a9fef6e118dbe98031b56661e7a6c05b830a68a51d7630ce064f0da40e098032",
+    "src/briefflow/requests/lifecycle.py": "89a935c5627bb7eb0ac1abf42b0363b8f4365d0507ba9cfb6863ab01b04974a1",
+    "src/briefflow/requests/transport.py": "84719e4f71442133a83507410cf15787d9153616f832b783f3a62eec296ea718",
+    "src/briefflow/schema.py": "2526f0e40df8de8d3a77a11efbbdeb3d3746a809e65bb27c1aeb171fc4a89530",
+    "tests/conftest.py": "e1d4c2ab05dca83b2346b916f26f19bac998247e4f822dab5e6119334aa56864",
+    "tests/integration/test_database_permissions.py": "0d4d2ec08984ce604e1b94a1f38c2c919fcd33aaf11d867b653b3ae2ed29eaf5",
+    "tests/integration/test_local_setup.py": "f39b494f02c682f47cb3b261e03a97c421ef0dfc95b5d84b6f882f229f33f5cc",
+    "tests/integration/test_oidc_access.py": "905b82068a0cf682e58edc7829510d9e85cb2aeb1f32d572e7d2bd0c51320ba9",
+    "tests/integration/test_submit_atomicity.py": "44c684512b79f583545da32d5a585cd22a7041611767868cbc8a5594d50040dc",
+    "tests/integration/test_transport_validation.py": "57feb62b81f09eacf125dc340db29dc5c09cc676561c5d1b36a4749ebadc6cc1",
+    "tests/unit/test_brief_contract.py": "7d0eb9405c5deeed94e5f56d5fb71e47a4cb2d102d63a2a40544de88714cfb0b",
+    "tests/unit/test_jwks_cache.py": "791c422eddad84148fe2d65fca997573485eca37dfb7083208a25e38d1355570",
+    "uv.lock": "e733fa3386b4065c86c8ec4e72962a0b91ccc12b7bb47345bab3853447434b94"
+  },
+  "limits": [
+    "Host API with Compose PostgreSQL/Keycloak; no hosted deployment",
+    "No worker delivery, assignments, approval, human PKCE proof, CI run or production claims",
+    "No secrets or runtime.json included in evidence"
+  ]
+}

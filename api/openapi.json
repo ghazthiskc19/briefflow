@@ -1,0 +1,3625 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BriefFlow",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/requests": {
+      "post": {
+        "summary": "Create",
+        "operationId": "create_v1_requests_post",
+        "responses": {
+          "201": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative URL of the created request."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "brief": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Title"
+                      },
+                      "activity_name": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Activity Name"
+                      },
+                      "objective": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Objective"
+                      },
+                      "target_audience": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Target Audience"
+                      },
+                      "publication_channel": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 50
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Publication Channel"
+                      },
+                      "design_format": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 50
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Design Format"
+                      },
+                      "dimensions_px": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "width": {
+                                "maximum": 20000,
+                                "minimum": 1,
+                                "title": "Width",
+                                "type": "integer"
+                              },
+                              "height": {
+                                "maximum": 20000,
+                                "minimum": 1,
+                                "title": "Height",
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "width",
+                              "height"
+                            ],
+                            "title": "_Dimensions",
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "output_count": {
+                        "anyOf": [
+                          {
+                            "maximum": 1000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Output Count"
+                      },
+                      "final_copy": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Final Copy"
+                      },
+                      "call_to_action": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Call To Action"
+                      },
+                      "publication_at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "RFC 3339 with timezone; at most six fractional digits; normalized to UTC."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Publication At"
+                      },
+                      "design_deadline_at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "RFC 3339 with timezone; at most six fractional digits; normalized to UTC."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Design Deadline At"
+                      },
+                      "visual_notes": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Visual Notes"
+                      },
+                      "reference_urls": {
+                        "items": {
+                          "type": "string",
+                          "format": "uri",
+                          "minLength": 1,
+                          "maxLength": 2048,
+                          "description": "Absolute HTTPS URL without userinfo, fragment, or control characters."
+                        },
+                        "maxItems": 10,
+                        "title": "Reference Urls",
+                        "type": "array"
+                      }
+                    },
+                    "title": "_Brief",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "brief"
+                ],
+                "title": "_BriefBody",
+                "type": "object",
+                "description": "Strict JSON types, no unknown fields. Strings are trimmed and line endings normalized. Omitted nullable fields become null; omitted reference_urls becomes []. The canonical UTF-8 brief snapshot must not exceed 32768 bytes."
+              }
+            }
+          },
+          "description": "Create a partial draft; If-Match must not be supplied. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      },
+      "get": {
+        "summary": "List Requests",
+        "operationId": "list_requests_v1_requests_get",
+        "responses": {
+          "200": {
+            "description": "Bounded page ordered by created_at DESC, id DESC; current visibility is reapplied. Unknown or repeated query parameters are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": "Opaque cursor bound to the filter/request; not a credential."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "submitted",
+                "assigned",
+                "in_progress",
+                "in_review",
+                "revision_requested",
+                "completed",
+                "cancelled"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/v1/requests/{request_id}/brief": {
+      "patch": {
+        "summary": "Edit",
+        "operationId": "edit_v1_requests__request_id__brief_patch",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "brief": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Title"
+                      },
+                      "activity_name": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Activity Name"
+                      },
+                      "objective": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Objective"
+                      },
+                      "target_audience": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Target Audience"
+                      },
+                      "publication_channel": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 50
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Publication Channel"
+                      },
+                      "design_format": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 50
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Design Format"
+                      },
+                      "dimensions_px": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "width": {
+                                "maximum": 20000,
+                                "minimum": 1,
+                                "title": "Width",
+                                "type": "integer"
+                              },
+                              "height": {
+                                "maximum": 20000,
+                                "minimum": 1,
+                                "title": "Height",
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "width",
+                              "height"
+                            ],
+                            "title": "_Dimensions",
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "output_count": {
+                        "anyOf": [
+                          {
+                            "maximum": 1000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Output Count"
+                      },
+                      "final_copy": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Final Copy"
+                      },
+                      "call_to_action": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Call To Action"
+                      },
+                      "publication_at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "RFC 3339 with timezone; at most six fractional digits; normalized to UTC."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Publication At"
+                      },
+                      "design_deadline_at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "RFC 3339 with timezone; at most six fractional digits; normalized to UTC."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Design Deadline At"
+                      },
+                      "visual_notes": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Visual Notes"
+                      },
+                      "reference_urls": {
+                        "items": {
+                          "type": "string",
+                          "format": "uri",
+                          "minLength": 1,
+                          "maxLength": 2048,
+                          "description": "Absolute HTTPS URL without userinfo, fragment, or control characters."
+                        },
+                        "maxItems": 10,
+                        "title": "Reference Urls",
+                        "type": "array"
+                      }
+                    },
+                    "title": "_Brief",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "brief"
+                ],
+                "title": "_BriefBody",
+                "type": "object",
+                "description": "Strict JSON types, no unknown fields. Strings are trimmed and line endings normalized. Omitted nullable fields become null; omitted reference_urls becomes []. The canonical UTF-8 brief snapshot must not exceed 32768 bytes."
+              }
+            }
+          },
+          "description": "Replace the entire draft brief. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/submit": {
+      "post": {
+        "summary": "Submit",
+        "operationId": "submit_v1_requests__request_id__submit_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "_EmptyBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/assign": {
+      "post": {
+        "summary": "Assign",
+        "operationId": "assign_v1_requests__request_id__assign_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "designer_id": {
+                    "format": "uuid",
+                    "title": "Designer Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "designer_id"
+                ],
+                "title": "_AssignBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/reassign": {
+      "post": {
+        "summary": "Reassign",
+        "operationId": "reassign_v1_requests__request_id__reassign_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "designer_id": {
+                    "format": "uuid",
+                    "title": "Designer Id",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "designer_id",
+                  "reason"
+                ],
+                "title": "_ReassignBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/start": {
+      "post": {
+        "summary": "Start",
+        "operationId": "start_v1_requests__request_id__start_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "_EmptyBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/deliveries": {
+      "post": {
+        "summary": "Deliver",
+        "operationId": "deliver_v1_requests__request_id__deliveries_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "result_urls": {
+                    "items": {
+                      "description": "Absolute HTTPS URL without userinfo, fragment, or control characters.",
+                      "format": "uri",
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "minItems": 1,
+                    "title": "Result Urls",
+                    "type": "array"
+                  },
+                  "notes": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Notes",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "result_urls",
+                  "notes"
+                ],
+                "title": "_DeliverBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/revisions": {
+      "post": {
+        "summary": "Request Revision",
+        "operationId": "request_revision_v1_requests__request_id__revisions_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "notes": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Notes",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "notes"
+                ],
+                "title": "_RevisionBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/approve": {
+      "post": {
+        "summary": "Approve",
+        "operationId": "approve_v1_requests__request_id__approve_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "_EmptyBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/cancel": {
+      "post": {
+        "summary": "Cancel",
+        "operationId": "cancel_v1_requests__request_id__cancel_post",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency conflict, invalid assignment, or invalid lifecycle transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Expected version does not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type or content encoding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "description": "Case-sensitive key. Repeated headers are rejected."
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[1-9][0-9]{0,18}\"$"
+            },
+            "description": "One strong positive signed-bigint ETag, for example \"1\"."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Reason",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "title": "_CancelBody",
+                "type": "object",
+                "description": "Strict JSON types; all listed fields are required; no unknown fields. Text is trimmed with CRLF/CR normalized to LF, without Unicode normalization. Designer UUIDs normalize to canonical lowercase. URL order and duplicates are preserved."
+              }
+            }
+          },
+          "description": "Execute the command with its exact JSON object body. UTF-8 application/json only, no content encoding; raw body at most 65536 bytes. Duplicate keys, nonstandard numbers, and JSON nesting above eight are rejected."
+        }
+      }
+    },
+    "/v1/requests/{request_id}/history": {
+      "get": {
+        "summary": "History",
+        "operationId": "history_v1_requests__request_id__history_get",
+        "responses": {
+          "200": {
+            "description": "Bounded page ordered by created_at DESC, id DESC; current visibility is reapplied. Unknown or repeated query parameters are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_HistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": "Opaque cursor bound to the filter/request; not a credential."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      }
+    },
+    "/v1/requests/{request_id}": {
+      "get": {
+        "summary": "Detail",
+        "operationId": "detail_v1_requests__request_id__get",
+        "responses": {
+          "200": {
+            "description": "Request snapshot; mutation retries return the original successful snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_RequestView"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong version ETag."
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed transport, headers, or cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unavailable account or forbidden command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request absent, malformed ID, or not currently visible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, duplicate or unknown query parameters, or invalid query values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database or OIDC verification temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sanitized internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/_ProblemView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical lowercase UUID."
+          }
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "summary": "Live",
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Live Health Live Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Ready Health Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "_DesignVersion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Number"
+          },
+          "designer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Designer Id"
+          },
+          "result_urls": {
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "minLength": 1,
+              "format": "uri",
+              "description": "Absolute HTTPS URL without userinfo, fragment, or control characters."
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Result Urls"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "designer_id",
+          "result_urls",
+          "notes",
+          "created_at"
+        ],
+        "title": "_DesignVersion"
+      },
+      "_Error": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/_ErrorDetail"
+            },
+            "type": "array",
+            "title": "Details"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "title": "_Error"
+      },
+      "_ErrorDetail": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "code"
+        ],
+        "title": "_ErrorDetail"
+      },
+      "_HistoryItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actor Id"
+          },
+          "command": {
+            "type": "string",
+            "enum": [
+              "create",
+              "edit",
+              "submit",
+              "assign",
+              "reassign",
+              "start",
+              "deliver",
+              "request_revision",
+              "approve",
+              "cancel"
+            ],
+            "title": "Command"
+          },
+          "from_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "submitted",
+                  "assigned",
+                  "in_progress",
+                  "in_review",
+                  "revision_requested",
+                  "completed",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From State"
+          },
+          "to_state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "assigned",
+              "in_progress",
+              "in_review",
+              "revision_requested",
+              "completed",
+              "cancelled"
+            ],
+            "title": "To State"
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Aggregate Version"
+          },
+          "request_correlation_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Request Correlation Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "from_assignee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Assignee Id"
+          },
+          "to_assignee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Assignee Id"
+          },
+          "design_version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_DesignVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "actor_id",
+          "command",
+          "from_state",
+          "to_state",
+          "aggregate_version",
+          "request_correlation_id",
+          "reason",
+          "notes",
+          "from_assignee_id",
+          "to_assignee_id",
+          "design_version",
+          "created_at"
+        ],
+        "title": "_HistoryItem"
+      },
+      "_HistoryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/_HistoryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "_HistoryPage"
+      },
+      "_ProblemView": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/_Error"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "title": "_ProblemView"
+      },
+      "_RequestPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/_RequestSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "_RequestPage"
+      },
+      "_RequestSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "assigned",
+              "in_progress",
+              "in_review",
+              "revision_requested",
+              "completed",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "version": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "owner_id",
+          "assignee_id",
+          "state",
+          "version",
+          "created_at",
+          "updated_at",
+          "submitted_at",
+          "title"
+        ],
+        "title": "_RequestSummary"
+      },
+      "_RequestView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "assigned",
+              "in_progress",
+              "in_review",
+              "revision_requested",
+              "completed",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "version": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "brief": {
+            "properties": {
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 160,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Title"
+              },
+              "activity_name": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 160,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Activity Name"
+              },
+              "objective": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Objective"
+              },
+              "target_audience": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Target Audience"
+              },
+              "publication_channel": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Publication Channel"
+              },
+              "design_format": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Design Format"
+              },
+              "dimensions_px": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "width": {
+                        "type": "integer",
+                        "maximum": 20000.0,
+                        "minimum": 1.0,
+                        "title": "Width"
+                      },
+                      "height": {
+                        "type": "integer",
+                        "maximum": 20000.0,
+                        "minimum": 1.0,
+                        "title": "Height"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "width",
+                      "height"
+                    ],
+                    "title": "_Dimensions"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "output_count": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "maximum": 1000.0,
+                    "minimum": 1.0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Output Count"
+              },
+              "final_copy": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Final Copy"
+              },
+              "call_to_action": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Call To Action"
+              },
+              "publication_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "RFC 3339 with timezone; at most six fractional digits; normalized to UTC."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Publication At"
+              },
+              "design_deadline_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "RFC 3339 with timezone; at most six fractional digits; normalized to UTC."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Design Deadline At"
+              },
+              "visual_notes": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Visual Notes"
+              },
+              "reference_urls": {
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "format": "uri",
+                  "description": "Absolute HTTPS URL without userinfo, fragment, or control characters."
+                },
+                "type": "array",
+                "maxItems": 10,
+                "title": "Reference Urls"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "_Brief"
+          },
+          "latest_design_version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_DesignVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "owner_id",
+          "assignee_id",
+          "state",
+          "version",
+          "created_at",
+          "updated_at",
+          "submitted_at",
+          "brief",
+          "latest_design_version"
+        ],
+        "title": "_RequestView"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
