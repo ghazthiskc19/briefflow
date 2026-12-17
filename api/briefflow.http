@@ -1,0 +1,309 @@
+# VS Code REST Client (humao.rest-client); send named requests in order, not Send All.
+# First: uv run --frozen python scripts/export_api.py --private-http-env --config PATH
+# The generated .local/http-client.private.env.json contains environment gate5.
+# REST Client does not auto-load that file: copy its gate5 object into VS Code USER
+# settings under rest-client.environmentVariables.gate5; select gate5 with
+# "REST Client: Switch Environment". Exclude that setting from Settings Sync.
+# Never put credentials in workspace settings.
+# Tokens expire after about 300 seconds: rerun the same command and replace the
+# private User-settings values. Do not save response previews or request history
+# as public evidence; clear REST Client Request History after use.
+# Native named-request references preserve IDs, strong ETags, and original retry
+# keys/bodies. No mock JWT, JavaScript response handler, or hand-edited version.
+# Expected responses below are manual assertions; run scripts/demo.py for the
+# automated real-runtime workflow and simultaneous TCP race/recovery assertions.
+
+### Liveness: 200
+# @name live
+GET {{baseUrl}}/health/live
+
+### Readiness: 200 (real schema and issuer readiness)
+# @name ready
+GET {{baseUrl}}/health/ready
+
+### Create partial draft: 201, state=draft, version=1; keep Location and ETag
+# @name create
+POST {{baseUrl}}/v1/requests
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{"brief":{"title":"Gate5 REST Client brief"}}
+
+### Retry same create: 201, byte-identical body, ETag and Location; no new request
+# @name createRetry
+POST {{baseUrl}}/v1/requests
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{create.request.headers.Idempotency-Key}}
+
+{{create.request.body.*}}
+
+### Replace whole draft brief: 200, ETag advances; dates are generated at send time
+# @name edit
+PATCH {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/brief
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{create.response.headers.ETag}}
+
+{
+  "brief": {
+    "title": "Gate5 REST Client brief",
+    "activity_name": "Networking workshop",
+    "objective": "Announce workshop registration",
+    "target_audience": "FILKOM students",
+    "publication_channel": "instagram",
+    "design_format": "story",
+    "dimensions_px": {"width": 1080, "height": 1920},
+    "output_count": 1,
+    "final_copy": "Register for the networking workshop",
+    "call_to_action": "Register now",
+    "publication_at": "{{$datetime iso8601 3 d}}",
+    "design_deadline_at": "{{$datetime iso8601 2 d}}",
+    "reference_urls": ["https://example.com/workshop-reference"]
+  }
+}
+
+### New key with obsolete version: 412; draft remains unchanged
+# @name staleEdit
+PATCH {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/brief
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{create.response.headers.ETag}}
+
+{"brief":{"title":"This stale edit must not be applied"}}
+
+### Missing authentication: 401 with WWW-Authenticate: Bearer
+# @name unauthenticated
+GET {{baseUrl}}/v1/requests
+
+### Other requester cannot inspect this draft: 404, not its body
+# @name otherOwnerDenied
+GET {{baseUrl}}/v1/requests/{{create.response.body.$.id}}
+Authorization: Bearer {{otherRequesterToken}}
+
+### Submit complete brief: 200, state=submitted
+# @name submit
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/submit
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{edit.response.headers.ETag}}
+
+{}
+
+### Coordinator assigns designer A: 200, state=assigned
+# @name assign
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/assign
+Authorization: Bearer {{coordinatorToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{submit.response.headers.ETag}}
+
+{"designer_id":"{{designerAId}}"}
+
+### Coordinator reassigns designer B: 200; audit keeps both assignees and reason
+# @name reassign
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/reassign
+Authorization: Bearer {{coordinatorToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{assign.response.headers.ETag}}
+
+{"designer_id":"{{designerBId}}","reason":"Balance the demo design workload"}
+
+### Former assignee immediately loses visibility: 404
+# @name formerAssigneeDenied
+GET {{baseUrl}}/v1/requests/{{create.response.body.$.id}}
+Authorization: Bearer {{designerAToken}}
+
+### Current designer starts: 200, state=in_progress
+# @name start
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/start
+Authorization: Bearer {{designerBToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{reassign.response.headers.ETag}}
+
+{}
+
+### Designer delivers version 1: 200, state=in_review, latest_design_version.number=1
+# @name deliverFirst
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/deliveries
+Authorization: Bearer {{designerBToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{start.response.headers.ETag}}
+
+{"result_urls":["https://example.com/designs/gate5-v1.png"],"notes":"First workshop layout"}
+
+### Coordinator cannot approve for requester: 403, review remains unchanged
+# @name coordinatorApprovalDenied
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/approve
+Authorization: Bearer {{coordinatorToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{deliverFirst.response.headers.ETag}}
+
+{}
+
+### Requester requests revision: 200, state=revision_requested
+# @name revision
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/revisions
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{deliverFirst.response.headers.ETag}}
+
+{"notes":"Increase the registration deadline contrast"}
+
+### Designer starts revision: 200, state=in_progress
+# @name startRevision
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/start
+Authorization: Bearer {{designerBToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{revision.response.headers.ETag}}
+
+{}
+
+### Designer delivers version 2: 200, state=in_review, latest_design_version.number=2
+# @name deliverSecond
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/deliveries
+Authorization: Bearer {{designerBToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{startRevision.response.headers.ETag}}
+
+{"result_urls":["https://example.com/designs/gate5-v2.png"],"notes":"Registration deadline contrast revised"}
+
+### Requester approves: 200, state=completed, latest_design_version.number=2
+# @name approve
+POST {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/approve
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{deliverSecond.response.headers.ETag}}
+
+{}
+
+### Final detail: 200; ETag equals approval ETag
+# @name detail
+GET {{baseUrl}}/v1/requests/{{create.response.body.$.id}}
+Authorization: Bearer {{requesterToken}}
+
+### Audit: 200; revision notes and both immutable design versions appear
+# @name history
+GET {{baseUrl}}/v1/requests/{{create.response.body.$.id}}/history?limit=100
+Authorization: Bearer {{requesterToken}}
+
+### List completed requests: 200; next_cursor is opaque, null means end
+# @name completedRequests
+GET {{baseUrl}}/v1/requests?state=completed&limit=20
+Authorization: Bearer {{requesterToken}}
+
+### Separate draft for competing edits: 201 (does not disturb completed example)
+# @name raceCreate
+POST {{baseUrl}}/v1/requests
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{"brief":{"title":"Gate5 competing edits"}}
+
+### Capture one shared starting ETag: 200; do not refresh between the two edits
+# @name raceRead
+GET {{baseUrl}}/v1/requests/{{raceCreate.response.body.$.id}}
+Authorization: Bearer {{requesterToken}}
+
+### Competing edit A: one edit must return 200; the other must return 412
+# @name raceA
+PATCH {{baseUrl}}/v1/requests/{{raceCreate.response.body.$.id}}/brief
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{raceRead.response.headers.ETag}}
+
+{"brief":{"title":"Gate5 competing edits","objective":"Edit A"}}
+
+### Competing edit B: same starting ETag, independent key and different objective
+# Sending these sequentially demonstrates stale-write rejection, not concurrency.
+# REST Client cannot guarantee simultaneous starts. scripts/demo.py uses real
+# concurrent TCP requests and asserts exactly one 200, one 412, and one audit write.
+# @name raceB
+PATCH {{baseUrl}}/v1/requests/{{raceCreate.response.body.$.id}}/brief
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{raceRead.response.headers.ETag}}
+
+{"brief":{"title":"Gate5 competing edits","objective":"Edit B"}}
+
+### Read accepted edit and current ETag: 200
+# @name raceCurrent
+GET {{baseUrl}}/v1/requests/{{raceCreate.response.body.$.id}}
+Authorization: Bearer {{requesterToken}}
+
+### Cancel the separate draft: 200, state=cancelled
+# @name cancel
+POST {{baseUrl}}/v1/requests/{{raceCreate.response.body.$.id}}/cancel
+Authorization: Bearer {{requesterToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{raceCurrent.response.headers.ETag}}
+
+{"reason":"Competing edit demonstration complete"}
+
+### Coordinator-only delivery metadata: 200; no event payload, claim token or URL
+# @name deliveries
+GET {{baseUrl}}/v1/notification-deliveries?limit=20
+Authorization: Bearer {{coordinatorToken}}
+
+### Requester cannot monitor all deliveries: 403
+# @name deliveryMonitoringDenied
+GET {{baseUrl}}/v1/notification-deliveries?limit=20
+Authorization: Bearer {{requesterToken}}
+
+### Dead-letter metadata: 200; an empty list is normal on a healthy runtime
+# This collection never manufactures failures, pauses a worker, or edits queues.
+# Replay below is OPTIONAL: use only a known delivery from YOUR isolated fixture.
+# Do not replay an arbitrary existing queue item. scripts/demo.py demonstrates
+# crash, retry, dead letter and audited replay inside its own temporary database.
+# @name deadLetters
+GET {{baseUrl}}/v1/notification-deliveries?status=dead_letter&limit=20
+Authorization: Bearer {{coordinatorToken}}
+
+### Inspect owned dead letter: 200; verify status=dead_letter before replay
+# @prompt deadLetterId Canonical delivery ID belonging to your isolated fixture
+# @name deliveryDetail
+GET {{baseUrl}}/v1/notification-deliveries/{{deadLetterId}}?attempt_limit=100
+Authorization: Bearer {{coordinatorToken}}
+
+### Audited replay: 201, generation increments, pending/version=1, empty attempts
+# Source must still be latest dead-letter generation; otherwise expect 409/412.
+# Only reason is accepted. Destination and event payload are server-controlled.
+# @name replay
+POST {{baseUrl}}/v1/notification-deliveries/{{deliveryDetail.response.body.$.id}}/replay
+Authorization: Bearer {{coordinatorToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+If-Match: {{deliveryDetail.response.headers.ETag}}
+
+{"reason":"Operator-approved replay of the owned Gate5 fixture"}
+
+### Idempotent replay retry: original 201 bytes, ETag and Location
+# @name replayRetry
+POST {{baseUrl}}/v1/notification-deliveries/{{deliveryDetail.response.body.$.id}}/replay
+Authorization: Bearer {{coordinatorToken}}
+Content-Type: application/json
+Idempotency-Key: {{replay.request.headers.Idempotency-Key}}
+If-Match: {{replay.request.headers.If-Match}}
+
+{{replay.request.body.*}}
+
+### Inspect new generation: 200; resend to observe delivery and claim/outcome events
+# @name replayDetail
+GET {{baseUrl}}/v1/notification-deliveries/{{replay.response.body.$.id}}?attempt_limit=100
+Authorization: Bearer {{coordinatorToken}}

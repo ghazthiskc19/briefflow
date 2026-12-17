@@ -1,0 +1,46 @@
+{
+  "status": "Recorded automated demo passed; human understanding and hosted publication unverified",
+  "recorded_at_utc": "2026-12-17T19:10:21.432393+00:00",
+  "checks": {
+    "ruff": "passed",
+    "mypy": "passed, 23 source files",
+    "openapi_check": "passed",
+    "targeted_unit_tests": 65,
+    "failures": 0,
+    "skips": 0
+  },
+  "recording": {
+    "frames": 26,
+    "duration_seconds": 21.422,
+    "actual_stdout": true,
+    "final_frame_matches_demo_report": true,
+    "browser_playback": "Play button displayed actual recorded output"
+  },
+  "demo_result": "demo.json",
+  "source_sha256": {
+    "api/briefflow.http": "55f1bb6efa5c8404c4a2db9878a855b99f31df1d5e6e50de3b6687e866b70119",
+    "api/openapi.json": "ad027d19bc2abbc2b1b4e543cfc602024d7644a5d3f65ee1fc17eaf6bc547875",
+    "docs/architecture.md": "7d832bce43ce652febd6cb383280b7c186824b8be1f906729e0409353622ce60",
+    "docs/demo-guide.md": "df3a6d99f574047aea075dd652c65022b0d8577fed500c3a9de97eac427ff8e8",
+    "docs/interview-walkthrough.md": "c8cfdc6f74e98b7a599a8140009fd1e7a06980289c04e0bd7f1a1f92cd732134",
+    "scripts/demo.py": "d07415c13ae15c2a9cff19311357c1f90d80988954440b0cf70cbe292a9b3abc",
+    "scripts/demo_recovery.py": "91c46f18c2f5ff2f34d7ded4a7c2a4d4a66b34e18af0374aa4cd314aa169a966",
+    "scripts/demo_servers.py": "1af424f28c14e7eeeede968efa66b67a89212473f67ed41be78117bec0f87cd0",
+    "scripts/demo_support.py": "0fb0bf6390343a7f854fc4c4224fd20337e95ea99cd87c3c6b6a8ef2be5cb822",
+    "scripts/demo_workflow.py": "1174da08de30a792e6f6b1cff019e03cc46b785702827eb6a6eded8875da35f4",
+    "scripts/export_api.py": "2d0d7dcff9ef5f0aecfe04180a0dc8f822685018d5c57e13c57da17ef2b2dca2",
+    "scripts/record_demo.py": "2e723cd8cb0641be43ac9641f64d8533234d5c6df42c3bc3090b1a88864660ff",
+    "tests/unit/test_api_artifacts.py": "f88a4a4a26c92e42bf623d6c6cf17eb52df1f1afc966c05d1f131884af6f921a",
+    "tests/unit/test_demo_contract.py": "bb80917a7d24fe8d26265de4ecea177eead6e8d38c53e135647494d148a57ba8",
+    "tests/unit/test_demo_recording.py": "45f91327b8c2d19c93734794b123973015c5a0bca13b37ae6baf5702a24173f2",
+    "tests/unit/test_demo_recovery_contract.py": "b23fd686d242caed1da2d88b3cf8719506ccaf2580178b29d903dad15054e5b4"
+  },
+  "limits": [
+    "No GitHub remote, repository creation, push or hosted CI; publication previously deferred",
+    "HTTP collection contract validated; not manually executed in VS Code REST Client",
+    "Terminal output recording, not screen video or human narration",
+    "Candidate independent explanation and requirement-change exercise not verified",
+    "Prior Gate 4 test counts overlap and are not added",
+    "Starlette TestClient deprecation warning remains"
+  ]
+}

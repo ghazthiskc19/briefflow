@@ -41,6 +41,21 @@ uv run --frozen python scripts/dev.py down
 
 Runtime containers use an unprivileged UID, a read-only root filesystem, dropped capabilities, and a bounded writable `/tmp`. Only the receiver gets its TLS leaf key; the CA private key is never mounted into runtime containers. Worker readiness requires a recent heartbeat and its database schema; receiver readiness checks only its own schema and counter, without broadening access to the business schema.
 
+## Recruiter demo
+
+[Open the recorded demo](evidence/gate5/demo-player.html) locally in a browser, or play [the asciicast recording](evidence/gate5/demo.cast). This is actual timestamped CLI output, not a screen video or proof of manual interaction. [The result](evidence/gate5/demo.json) records the successful run.
+
+The demo reached approval with two design versions, checked current authorization and idempotent retries, and produced one accepted edit and one stale-version conflict over concurrent TCP requests. In an owned disposable database, two workers terminated after receiver commit; lease recovery exhausted the attempt budget, coordinator replay succeeded, and that event still had one receiver effect. A distinct event demonstrated HTTP 500 followed by successful retry.
+
+```text
+uv run --frozen python scripts/demo.py --config PATH_TO_ISOLATED_CHECKOUT/.local/runtime.json --output evidence/gate5/rerun/demo.json
+uv run --frozen python scripts/export_api.py --check
+```
+
+The demo refuses the legacy runtime and never resets business data. See [demo setup and HTTP collection instructions](docs/demo-guide.md), [architecture and transaction diagrams](docs/architecture.md), [the HTTP collection](api/briefflow.http), and [interview walkthrough](docs/interview-walkthrough.md). The OpenAPI artifact is exported from actual application routes.
+
+Gate 5 checks passed: 65 targeted unit tests without skips, Ruff, mypy, deterministic OpenAPI comparison, and the real recorded CLI. HTTP collection manual execution, the candidate's independent explanation, and the requirement-change exercise are not established by the recording. GitHub publication and hosted Actions remain deferred.
+
 ## HTTP contract
 
 - `POST /v1/requests`: create a draft with `{ "brief": {} }`.
@@ -93,7 +108,7 @@ Reports: [check summary](evidence/gate4/summary.json), [environment/commit metad
 
 Historical [Gate 1](evidence/gate1/manifest.json), [Gate 2](evidence/gate2/manifest.json), and [Gate 3](evidence/gate3/manifest.json) test counts overlap these regressions and must not be added. Windows host verification and Linux containers were observed; the Ubuntu-hosted Actions workflow has not been executed. No GitHub repository was created or pushed.
 
-Starlette currently warns that its legacy HTTPX TestClient integration is deprecated. Human PKCE sign-in, organizational use, production impact, and the Gate 5 recruiter demo are not established by these tests.
+Starlette currently warns that its legacy HTTPX TestClient integration is deprecated. Human PKCE sign-in, organizational use, production impact, and the candidate's independent understanding are not established by these tests.
 
 ## Code walkthrough
 
