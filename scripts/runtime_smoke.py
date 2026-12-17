@@ -519,7 +519,7 @@ class RuntimeAcceptance:
         self.require(
             self.snapshot(BUSINESS_TABLES) == business, "receiver_outage_mutated_business_state"
         )
-        self.compose("start", "receiver")
+        self.dev("restart", "receiver")
         self.wait(lambda: self.ready("receiver"), "receiver_restart_not_ready")
         self.dev("restart", "worker")
         self.wait(
@@ -611,8 +611,9 @@ class RuntimeAcceptance:
                 self.compose("unpause", "worker")
                 self.paused = False
             if self.started and restore:
-                # Start only existing runtime containers: never provision, reset, or remove data.
-                self.compose("start", "receiver", "worker")
+                # Restart existing runtime containers without traversing dependencies.
+                for service in ("receiver", "worker"):
+                    self.dev("restart", service)
         finally:
             if self.http is not None:
                 self.http.close()
