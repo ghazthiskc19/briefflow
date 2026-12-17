@@ -1,0 +1,42 @@
+{
+  "gate": 4,
+  "status": "passed",
+  "cases": [
+    {
+      "name": "isolated_generated_profile",
+      "status": "passed"
+    },
+    {
+      "name": "complete_compose_runtime",
+      "status": "passed"
+    },
+    {
+      "name": "minimal_role_container_sandbox",
+      "status": "passed"
+    },
+    {
+      "name": "postgres_role_denials",
+      "status": "passed"
+    },
+    {
+      "name": "receiver_outage_paused_source_https_recovery",
+      "status": "passed"
+    },
+    {
+      "name": "idle_graceful_shutdown_and_restart",
+      "status": "passed"
+    },
+    {
+      "name": "restart_does_not_reprovision_or_migrate",
+      "status": "passed"
+    },
+    {
+      "name": "runtime_logs_redact_actual_secrets_and_input",
+      "status": "passed"
+    }
+  ],
+  "logs": {
+    "scanned": true,
+    "services": 6
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "name": "setup",
+      "returncode": 0,
+      "seconds": 71.656
+    },
+    {
+      "name": "ruff",
+      "returncode": 0,
+      "seconds": 1.187
+    },
+    {
+      "name": "mypy",
+      "returncode": 0,
+      "seconds": 23.266
+    },
+    {
+      "name": "worker-stop",
+      "returncode": 0,
+      "seconds": 1.625
+    },
+    {
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 308
+      },
+      "name": "unit",
+      "returncode": 0,
+      "seconds": 6.718
+    },
+    {
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 145
+      },
+      "name": "integration-core",
+      "returncode": 0,
+      "seconds": 64.938
+    },
+    {
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 65
+      },
+      "name": "integration-delivery",
+      "returncode": 0,
+      "seconds": 63.204
+    },
+    {
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 8
+      },
+      "name": "integration-runtime",
+      "returncode": 0,
+      "seconds": 16.687
+    },
+    {
+      "name": "runtime-smoke",
+      "returncode": 0,
+      "seconds": 81.797
+    }
+  ],
+  "status": "passed"
+}

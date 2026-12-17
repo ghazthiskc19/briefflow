@@ -1,0 +1,28 @@
+{
+  "compose": "2.29.7",
+  "configuration": {
+    "api_url": "http://127.0.0.1:28000",
+    "oidc_issuer": "http://localhost:28080/realms/briefflow",
+    "profile": {
+      "api_port": 28000,
+      "keycloak_port": 28080,
+      "postgres_port": 25432,
+      "project": "briefflow-gate4-proof-84db73a",
+      "receiver_port": 28090
+    },
+    "receiver_url": "https://127.0.0.1:28090"
+  },
+  "docker": "27.3.1",
+  "packages": {
+    "briefflow": "0.1.0",
+    "httpx": "0.29.0",
+    "mypy": "1.20.2",
+    "pytest": "9.2.0",
+    "ruff": "0.17.7",
+    "sqlalchemy": "2.1.10"
+  },
+  "platform": "win32",
+  "python": "3.12.3",
+  "source_commit": "84db73a02383047d9e44f52ac62fed59edd5f396",
+  "uv": "0.13.5"
+}

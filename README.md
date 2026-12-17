@@ -2,7 +2,7 @@
 
 Content brief workflow backend built with Python, FastAPI, and PostgreSQL.
 
-Gates 1–3 implement real OIDC authentication, the complete brief workflow, permission-filtered queries, and signed webhook delivery with recovery and audited replay. Gate 4 adds a container runtime and a shared local/CI verification command; fresh-checkout and hosted-CI acceptance are being verified. Organizational adoption and production readiness are not claimed.
+Gates 1–4 implement real OIDC authentication, the complete brief workflow, permission-filtered queries, signed webhook delivery with recovery/replay, and a reproducible container runtime. Fresh-checkout acceptance passed locally using the same verification runner configured for CI. Remote publication and hosted GitHub Actions are deferred; no hosted-CI result, organizational adoption, or production readiness is claimed.
 
 ## Prerequisites
 
@@ -87,7 +87,11 @@ Integration tests use actual PostgreSQL and Keycloak. Gate 3/4 failure probes cr
 
 Public reports are allowlisted under `evidence/gate4/`: version/commit metadata, check summaries, sanitized JUnit, and runtime outcomes. Failure diagnostics are private under `.local/verification/`; parameter values, captured output, environment files, and raw Docker logs are not uploaded as CI artifacts.
 
-The latest completed acceptance remains [Gate 3](evidence/gate3/manifest.json): 428 tests (218 unit, 210 integration), Ruff, mypy, real CLI/HTTP delivery, and Swagger inspection. Historical [Gate 1](evidence/gate1/manifest.json) and [Gate 2](evidence/gate2/manifest.json) counts overlap those regressions. Gate 4 fresh-checkout and hosted results will be recorded separately, not added to historical counts.
+[Gate 4 local acceptance](evidence/gate4/manifest.json) passed from committed source `84db73a02383047d9e44f52ac62fed59edd5f396`: **526 tests (308 unit, 218 integration)**, Ruff, mypy on 23 source files, and eight runtime operations checks. The checkout began without `.local`, `.venv`, or existing volumes for its isolated project. Frozen installation, role provisioning, migrations, fixture setup, and the complete shared runner succeeded.
+
+Reports: [check summary](evidence/gate4/summary.json), [environment/commit metadata](evidence/gate4/metadata.json), [runtime operations](evidence/gate4/runtime.json), [JUnit groups](evidence/gate4/junit/), and [actual container Swagger UI](evidence/gate4/swagger-ui.webp). Runtime checks cover HTTPS recovery after receiver outage, graceful shutdown, persisted data, unchanged provisioning identity, role isolation, and scans of actual secrets/input markers across six services' logs.
+
+Historical [Gate 1](evidence/gate1/manifest.json), [Gate 2](evidence/gate2/manifest.json), and [Gate 3](evidence/gate3/manifest.json) test counts overlap these regressions and must not be added. Windows host verification and Linux containers were observed; the Ubuntu-hosted Actions workflow has not been executed. No GitHub repository was created or pushed.
 
 Starlette currently warns that its legacy HTTPX TestClient integration is deprecated. Human PKCE sign-in, organizational use, production impact, and the Gate 5 recruiter demo are not established by these tests.
 

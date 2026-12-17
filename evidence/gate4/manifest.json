@@ -1,0 +1,299 @@
+{
+  "status": "Gate 4 fresh-checkout acceptance passed locally; hosted CI deferred by owner",
+  "recorded_at_utc": "2026-12-17T05:54:28.033816+00:00",
+  "tested_source_commit": "84db73a02383047d9e44f52ac62fed59edd5f396",
+  "fresh_checkout": {
+    "method": "git clone --no-local from committed source",
+    "initial_local_directory_absent": true,
+    "initial_virtual_environment_absent": true,
+    "initial_project_volumes_absent": true,
+    "install_command": "uv sync --frozen",
+    "install_exit_code": 0,
+    "project": "briefflow-gate4-proof-84db73a",
+    "protected_legacy_project": "briefflow-gate1",
+    "isolation": "Separate checkout, project, ports, volumes and generated credentials; no reset of legacy data"
+  },
+  "verification_command": "uv run --frozen python scripts/verify.py --setup --project briefflow-gate4-proof-84db73a --output evidence/gate4",
+  "pipeline": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "setup",
+        "returncode": 0,
+        "seconds": 71.656
+      },
+      {
+        "name": "ruff",
+        "returncode": 0,
+        "seconds": 1.187
+      },
+      {
+        "name": "mypy",
+        "returncode": 0,
+        "seconds": 23.266
+      },
+      {
+        "name": "worker-stop",
+        "returncode": 0,
+        "seconds": 1.625
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 308
+        },
+        "name": "unit",
+        "returncode": 0,
+        "seconds": 6.718
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 145
+        },
+        "name": "integration-core",
+        "returncode": 0,
+        "seconds": 64.938
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 65
+        },
+        "name": "integration-delivery",
+        "returncode": 0,
+        "seconds": 63.204
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 8
+        },
+        "name": "integration-runtime",
+        "returncode": 0,
+        "seconds": 16.687
+      },
+      {
+        "name": "runtime-smoke",
+        "returncode": 0,
+        "seconds": 81.797
+      }
+    ]
+  },
+  "tests": {
+    "tests": 526,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "unit": 308,
+    "integration": 218,
+    "groups": {
+      "integration-core.xml": {
+        "tests": 145,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "integration-delivery.xml": {
+        "tests": 65,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "integration-runtime.xml": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "unit.xml": {
+        "tests": 308,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "historical_counts_overlap": true
+  },
+  "static_checks": {
+    "ruff": "passed",
+    "mypy": "passed",
+    "source_files": 23
+  },
+  "runtime": {
+    "gate": 4,
+    "status": "passed",
+    "cases": [
+      {
+        "name": "isolated_generated_profile",
+        "status": "passed"
+      },
+      {
+        "name": "complete_compose_runtime",
+        "status": "passed"
+      },
+      {
+        "name": "minimal_role_container_sandbox",
+        "status": "passed"
+      },
+      {
+        "name": "postgres_role_denials",
+        "status": "passed"
+      },
+      {
+        "name": "receiver_outage_paused_source_https_recovery",
+        "status": "passed"
+      },
+      {
+        "name": "idle_graceful_shutdown_and_restart",
+        "status": "passed"
+      },
+      {
+        "name": "restart_does_not_reprovision_or_migrate",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_logs_redact_actual_secrets_and_input",
+        "status": "passed"
+      }
+    ],
+    "logs": {
+      "scanned": true,
+      "services": 6
+    }
+  },
+  "environment": {
+    "compose": "2.29.7",
+    "configuration": {
+      "api_url": "http://127.0.0.1:28000",
+      "oidc_issuer": "http://localhost:28080/realms/briefflow",
+      "profile": {
+        "api_port": 28000,
+        "keycloak_port": 28080,
+        "postgres_port": 25432,
+        "project": "briefflow-gate4-proof-84db73a",
+        "receiver_port": 28090
+      },
+      "receiver_url": "https://127.0.0.1:28090"
+    },
+    "docker": "27.3.1",
+    "packages": {
+      "briefflow": "0.1.0",
+      "httpx": "0.29.0",
+      "mypy": "1.20.2",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sqlalchemy": "2.1.10"
+    },
+    "platform": "win32",
+    "python": "3.12.3",
+    "source_commit": "84db73a02383047d9e44f52ac62fed59edd5f396",
+    "uv": "0.13.5"
+  },
+  "visual_check": {
+    "url": "http://127.0.0.1:28000/docs",
+    "screenshot": "swagger-ui.webp",
+    "result": "Actual container Swagger UI rendered and inspected"
+  },
+  "hosted_ci": {
+    "workflow": ".github/workflows/ci.yml",
+    "runner": "ubuntu-24.04",
+    "execution": "not performed",
+    "repository_created": false,
+    "pushed": false,
+    "reason": "Owner explicitly deferred repository creation, push and hosted Actions after OAuth was not completed"
+  },
+  "hash_normalization": "Source UTF-8 text CRLF normalized to LF for Windows/Git checkout portability; artifact hashes are raw bytes",
+  "source_sha256": {
+    ".dockerignore": "33c2e51d449bdd356169473b2b57d2803d43f27a19f5f1f2c944275de30fbcbe",
+    ".github/workflows/ci.yml": "a300f33eb58bd7bdecf20e0c2830b17e7b4e13fc78f50a561678c2f6af40f419",
+    ".gitignore": "bb7a4c872c106a793db9efe34ba8af5d5a763dd86cb01b1fc6c43c9ffa027bc3",
+    ".python-version": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d",
+    "alembic.ini": "8965c450bfd77867a3b02b26c5a0cfce35002fbba0f57fd2cd25aa0009393d70",
+    "compose.yaml": "45496a7299bb14493203f9d84248595d01ac4e6ffc0673df3e19392fe560f375",
+    "Dockerfile": "e13156266ee4d0c4b23d85f65f1b8ee5a30bb225d07cecd1846e2197b329e297",
+    "migrations/env.py": "406021638d07e43dcbcfcc162b7f916a00062d76047fdf97fc3fd61d31ff8ebf",
+    "migrations/versions/0001_gate1.py": "c4d7f5631a7dab001a835d074c39180c04994d5710b33852d9f1f08c60781464",
+    "migrations/versions/0002_gate2.py": "62e89dde0f64d4d5bf9c3e0ae15889fa635c59d39a5f6595611ceef892b83d20",
+    "migrations/versions/0003_gate3.py": "599313ccc9091a6950c7c3e9d2f1838b1ad8a9e3297bd474323e49344f63be94",
+    "pyproject.toml": "a65795b2407af17b7cd35153afd78113fe9715fae76a62ff253370b81a610c9f",
+    "scripts/dev.py": "41530e03dee14cbd657f4e9542eb8b51a0d27b1dc5fa910f2c50d77fcc9524c7",
+    "scripts/local_tls.py": "97d27da38c743e4780b7c4018c16626221ad4fdf00ddbcd38bbac655685e056b",
+    "scripts/provision.py": "731b091ec7c0b7541dbcddbea7a0bf0776325c6beb5eec6b6f910d38963571e5",
+    "scripts/runtime_smoke.py": "419e0b5887c5205d0a05d7fa531e2bdad74b4a9f853c53873e26ac68df860a77",
+    "scripts/verify.py": "f71eed93f53fb7e12b12c8e0f395c523d22d8ee393ba221cbe03e138515d70ea",
+    "src/briefflow/__init__.py": "f303a2bfdc44d3aeaa503b15605e4b4133cc4f14f6dd30c6911fe667f9821046",
+    "src/briefflow/app.py": "6c86d62372d93bbbd88d3adf9c6c946b00b68acbd0fbf9f53b08a7bbae517dbf",
+    "src/briefflow/bootstrap.py": "5aa15510531e10f53811cc51ea11bbade7a8504dde190761c4b9440882ab80a4",
+    "src/briefflow/config.py": "27dc8c200235511beeb4247bb1c5f6b4438f34e4adab31860d894c821553c157",
+    "src/briefflow/db.py": "6fa199ac74b601ed8bc90a81653758fc81ed8fdb13a82e5586751297e8e6ef4d",
+    "src/briefflow/delivery/__init__.py": "9f3282a805a1a3054f44e8a5e51dabefeaa47d978860e048a45f0d08834d10e1",
+    "src/briefflow/delivery/admin.py": "860947e05d6b3c6da6570db958c676f0cab31d9c75bd8ca700b349f1dd8a0e1b",
+    "src/briefflow/delivery/policy.py": "7e421fe788ee180b3512db23ce1cece0a7640a4671e78e9a6a5344bb3d0ed5b3",
+    "src/briefflow/delivery/signing.py": "e451b99ba882cd1e4452d390348c90e6bf099c82897b75dcbabb71d9a8660122",
+    "src/briefflow/delivery/transport.py": "031910f5155548f0357421324137b3d120d9fd8b2f3435136b67b444d1a4408a",
+    "src/briefflow/delivery/worker.py": "575661b5e1e976ef163eb2b421e70c15eef2f9bc396c11540a1f9e92f7d6e2d7",
+    "src/briefflow/errors.py": "d7ea739723bbb757502d815bcd6769118de0f1354fd87d0d81047131424dbeb7",
+    "src/briefflow/healthcheck.py": "5fa7e376ee320f528be3c4199de22265f0eb70693ac647579c6e0ac2e072d1c7",
+    "src/briefflow/identity/__init__.py": "554aad305b9f51e94cb38add4c6ea8648cb27c42021f8d01f3009112639c51be",
+    "src/briefflow/receiver.py": "a804a7afb875dfdbc165d6de3b2a436595d80eee00530a5e3e9419f360c9d6bf",
+    "src/briefflow/requests/__init__.py": "f17c64b09c071719cc0bba6110e6a47590446ef00847ab0b34d193079869804e",
+    "src/briefflow/requests/access.py": "052e62aee2aa0198499772e337fd06542dcaaacbd4818eb751164f0b257f28e2",
+    "src/briefflow/requests/brief.py": "ac0936a1fde18c2a4ffce4e9cb516bee95988425bc98c4f00806641bff0ce1f4",
+    "src/briefflow/requests/lifecycle.py": "1a399364d5d9f3cdf4c9a6c9989b209e1ffb298b17e81e7c31a6c0335ee9b43a",
+    "src/briefflow/requests/queries.py": "00d3a3897cc40dd3f648401e04fa27a87a337be2b7ce700b1bb55d111382c27f",
+    "src/briefflow/requests/serialization.py": "5bb96ea614b8154e456b23196fac6d3a6c7b9f2ffc65ce585c5c2f09c3778f44",
+    "src/briefflow/requests/transport.py": "6e1809d1cd1c758a1fb5b877aced3b9932233e5c3c193cb2d185e77028e4a45d",
+    "src/briefflow/schema.py": "245cf67deabd60fc68d207ea0aaa79171df35364eb768d0941a198a790ae53d1",
+    "tests/conftest.py": "6387dad5e8f9ef1c160267c2f70c7433321598488aedf908732eadb46cf98bcf",
+    "tests/integration/conftest.py": "b618605f06ff051d69435b2e204ff29ede293e05ff18e3600312e522c1d946cb",
+    "tests/integration/gate3_support.py": "c7a78ff67945a1872fa131ea6072d4c2d23c4e98e62fedc5ede51b724724701c",
+    "tests/integration/test_command_races.py": "1a2f969a097f3f960df5a568d53c8f2c92a552dff90bf569b4e5a1d3f7eb3df4",
+    "tests/integration/test_database_permissions.py": "60cf473b2f8e064440a4bcdf4d2c4eb29f2210c53466a4078c9dc869c8d5848d",
+    "tests/integration/test_delivery_replay.py": "09131e509b47ce304839ab61c5f61360e8834793574cbb82cc96982965af6c73",
+    "tests/integration/test_lifecycle_permissions.py": "b46179ca8ac24b3640c5f7f8b9f6e95d204efa2e9ec055a583f6bb2eb54234a3",
+    "tests/integration/test_local_setup.py": "e0516835404775c3c1111093a422f7a6894e7a84e3733d54e547753d66c09101",
+    "tests/integration/test_oidc_access.py": "905b82068a0cf682e58edc7829510d9e85cb2aeb1f32d572e7d2bd0c51320ba9",
+    "tests/integration/test_receiver_dedup.py": "1c8531e73d20ca80523b61c66541981cc0f2c6343c085bd4c1098f1498717d1d",
+    "tests/integration/test_request_queries.py": "73a93369e4dbc19f658d8a8301a42d0d0e93c806e0cfa11a8b6b4b8b24467e47",
+    "tests/integration/test_runtime_safety.py": "580b21ed0d983f9059ece3fbf9263f02a579312d676206575db4cb759f6c673c",
+    "tests/integration/test_submit_atomicity.py": "44c684512b79f583545da32d5a585cd22a7041611767868cbc8a5594d50040dc",
+    "tests/integration/test_transport_validation.py": "57feb62b81f09eacf125dc340db29dc5c09cc676561c5d1b36a4749ebadc6cc1",
+    "tests/integration/test_worker_delivery.py": "62e0290f980c58c1b748d8cdd09d719b31d0ec2ca1f9be30edb11343ed73984d",
+    "tests/integration/test_worker_recovery.py": "44556541132fb99989a4ba396f35d8547fdefb5f158da8acf2bbf816f111bb6e",
+    "tests/unit/test_brief_contract.py": "7d0eb9405c5deeed94e5f56d5fb71e47a4cb2d102d63a2a40544de88714cfb0b",
+    "tests/unit/test_delivery_policy.py": "dac8d9a8e5fdf33d529d2af2c06dbe86338aa154f39dbc5da2e9ee720b714f0b",
+    "tests/unit/test_jwks_cache.py": "791c422eddad84148fe2d65fca997573485eca37dfb7083208a25e38d1355570",
+    "tests/unit/test_runtime_health.py": "707959520231d015b2fe9d005fb586484ac206a2e6ea0383b5bbede792366d8e",
+    "tests/unit/test_runtime_networking.py": "d44d479fffd8a124a301f172bc81a3e0dfdb4b8893022cde8b0b6d3b055132a8",
+    "tests/unit/test_verification_runner.py": "25122e0eb1f3ff984595d7bdb86bd584b3b68eafe912b79436e2870930e863c8",
+    "tests/unit/test_workflow_body_contract.py": "044547e43272adda0f7c5505646b9ffed731626ab112a1e9e1a62e6dea9ce17e",
+    "uv.lock": "02827b4b318e87085f65fc98edb3f541fd89e5c0a07801836e7eb6be72810fde"
+  },
+  "artifact_sha256": {
+    "metadata.json": "12a23c75bb300bd5aa12dfc56bd5af28134104d93090b981db3b4cb8d8b4dc83",
+    "runtime.json": "01ee9993d3191031d548b324d5864d37413e68e05713c041bd42647a1cb6a707",
+    "summary.json": "f1a69fb7d9b32fac534dfd4e73bc8836808faeeb22fd3a61a9dfa50662e4ec1d",
+    "swagger-ui.webp": "42b1be916b1abcd27d43bc4b3a474f976da2e4ead77471d9ba1462777672c73c",
+    "junit/integration-core.xml": "868b2799b9ecb2b4aa45dd415a1aeec88a927d698a82bf1c25211b900944cd0c",
+    "junit/integration-delivery.xml": "fb621d44109db693f4ed37ee96aa89602b0d809c856340e33bf974d89ed61242",
+    "junit/integration-runtime.xml": "f6b8337b69806a52b269d8343fdcd725f1093da8051301f710bc59b948b94aab",
+    "junit/unit.xml": "0e43f8712bb05f30985118e69bbdfc356c52d6ba88da6fc9c23792bb445d7896"
+  },
+  "limits": [
+    "Observed Windows-host verification and Linux containers, not execution on the Ubuntu-hosted Actions runner",
+    "One Starlette legacy HTTPX TestClient deprecation warning category remains",
+    "Human application PKCE sign-in, public deployment, organizational adoption and production impact are not demonstrated",
+    "At-least-once delivery with bounded retry budgets; no exactly-once transport guarantee",
+    "Test timing is scaled; no throughput or production-scale performance claims",
+    "Evidence/documentation commits follow the tested source snapshot without changing runtime code"
+  ]
+}
