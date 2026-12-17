@@ -698,7 +698,8 @@ def main() -> int:
             print("BriefFlow stopped; named volumes and data retained.")
         elif arguments.command in ("stop", "restart"):
             services = (arguments.service,) if arguments.service else RUNTIME_SERVICES
-            _compose(profile, arguments.command, "--timeout", "45", *services)
+            options = ("--no-deps",) if arguments.command == "restart" else ()
+            _compose(profile, arguments.command, *options, "--timeout", "45", *services)
             print("BriefFlow runtime command completed.")
         elif arguments.command == "logs":
             output = arguments.output.resolve()
